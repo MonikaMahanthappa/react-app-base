@@ -13,3 +13,38 @@ body {
 .out-of-stock {
   color: red;
 }
+
+.page-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+main {
+  padding: 0 16px;
+}
+
+.quantity-stepper {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 12px;
+}
+
+.stepper {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stepper [aria-current='step'] {
+  font-weight: bold;
+}
+
+form label {
+  display: block;
+  margin: 8px 0;
+}
+
+form label input {
+  display: block;
+}

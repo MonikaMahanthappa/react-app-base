@@ -6,7 +6,7 @@ interface ProductItemProps {
 
 function ProductItem({ product }: ProductItemProps) {
   return (
-    <li className={product.inStock ? '' : 'out-of-stock'}>
+    <li className={product.quantity === 0 ? 'out-of-stock' : ''}>
       {product.name} — {product.price}
     </li>
   )

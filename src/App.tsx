@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 function App() {
   const [name, setName] = useState('')
+  const [count, setCount] = useState(0)
 
   return (
     <>
@@ -13,6 +14,14 @@ function App() {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
+
+      <h2>Counter: {count}</h2>
+      <button type="button" onClick={() => setCount((c) => c - 1)}>
+        Decrement
+      </button>
+      <button type="button" onClick={() => setCount((c) => c + 1)}>
+        Increment
+      </button>
     </>
   )
 }

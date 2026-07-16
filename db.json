@@ -20,5 +20,6 @@
     { "id": 18, "name": "Tomato", "category": "Vegetables", "price": "$2", "quantity": 0 },
     { "id": 19, "name": "Onion", "category": "Vegetables", "price": "$1", "quantity": 22 },
     { "id": 20, "name": "Cucumber", "category": "Vegetables", "price": "$2", "quantity": 11 }
-  ]
+  ],
+  "orders": []
 }

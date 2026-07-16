@@ -27,23 +27,96 @@ function jsonResponse(items: Product[], total: number) {
   } as unknown as Response
 }
 
-// Mimics json-server: category equality filter, name_like substring match,
-// _page/_limit slicing, total match count in the X-Total-Count header.
+export const STUB_ORDER_NUMBER = 123456
+
+function errorResponse(status: number, body: unknown) {
+  return {
+    ok: false,
+    status,
+    headers: { get: () => null },
+    json: async () => body,
+  } as unknown as Response
+}
+
+// Mimics the API server: GET /products with category equality filter,
+// name_like substring match, _page/_limit slicing, and X-Total-Count;
+// POST /orders with stock check (409 + shortages) and inventory decrement.
+// The stubbed inventory is exposed as `.state` so tests can tamper with it.
 export function stubFetch(products: Product[] = FIXTURE) {
-  const fetchMock = vi.fn((input: RequestInfo | URL) => {
-    const url = new URL(String(input), 'http://localhost')
-    const category = url.searchParams.get('category')
-    const q = url.searchParams.get('name_like')?.toLowerCase() ?? ''
-    const page = Number(url.searchParams.get('_page') ?? 1)
-    const limit = Number(url.searchParams.get('_limit') ?? 10)
-    const matched = products.filter(
-      (p) =>
-        (!category || p.category === category) &&
-        p.name.toLowerCase().includes(q),
-    )
-    const items = matched.slice((page - 1) * limit, page * limit)
-    return Promise.resolve(jsonResponse(items, matched.length))
-  })
+  const state = products.map((p) => ({ ...p }))
+
+  const fetchMock = Object.assign(
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input), 'http://localhost')
+
+      if (init?.method === 'POST' && url.pathname.endsWith('/orders')) {
+        const body = JSON.parse(String(init.body)) as {
+          items: { productId: number; quantity: number }[]
+          address: Record<string, string>
+        }
+        const shortages = body.items.flatMap((item) => {
+          const product = state.find((p) => p.id === item.productId)
+          const available = product?.quantity ?? 0
+          return item.quantity > available
+            ? [
+                {
+                  productId: item.productId,
+                  name: product?.name ?? `Unknown product ${item.productId}`,
+                  requested: item.quantity,
+                  available,
+                },
+              ]
+            : []
+        })
+        if (shortages.length > 0) {
+          return Promise.resolve(errorResponse(409, { shortages }))
+        }
+        const orderItems = body.items.map((item) => {
+          const product = state.find((p) => p.id === item.productId)!
+          product.quantity -= item.quantity
+          return {
+            productId: product.id,
+            name: product.name,
+            unitPrice: product.price,
+            quantity: item.quantity,
+          }
+        })
+        const total = orderItems.reduce(
+          (sum, i) =>
+            sum + Number(i.unitPrice.replace(/[^0-9.]/g, '')) * i.quantity,
+          0,
+        )
+        const order = {
+          id: 1,
+          orderNumber: STUB_ORDER_NUMBER,
+          items: orderItems,
+          address: body.address,
+          total,
+          createdAt: '2026-07-16T00:00:00.000Z',
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          headers: { get: () => null },
+          json: async () => order,
+        } as unknown as Response)
+      }
+
+      const category = url.searchParams.get('category')
+      const q = url.searchParams.get('name_like')?.toLowerCase() ?? ''
+      const page = Number(url.searchParams.get('_page') ?? 1)
+      const limit = Number(url.searchParams.get('_limit') ?? 10)
+      const matched = state.filter(
+        (p) =>
+          (!category || p.category === category) &&
+          p.name.toLowerCase().includes(q),
+      )
+      const items = matched.slice((page - 1) * limit, page * limit)
+      return Promise.resolve(jsonResponse(items, matched.length))
+    }),
+    { state },
+  )
+
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }

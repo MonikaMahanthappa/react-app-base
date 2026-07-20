@@ -1,0 +1,25 @@
+{
+  "products": [
+    { "id": 1, "name": "Apple", "category": "Fruits", "price": "$1", "quantity": 12 },
+    { "id": 2, "name": "Dragonfruit", "category": "Fruits", "price": "$4", "quantity": 5 },
+    { "id": 3, "name": "Passionfruit", "category": "Fruits", "price": "$2", "quantity": 0 },
+    { "id": 4, "name": "Banana", "category": "Fruits", "price": "$1", "quantity": 30 },
+    { "id": 5, "name": "Mango", "category": "Fruits", "price": "$3", "quantity": 8 },
+    { "id": 6, "name": "Orange", "category": "Fruits", "price": "$2", "quantity": 0 },
+    { "id": 7, "name": "Strawberry", "category": "Fruits", "price": "$5", "quantity": 14 },
+    { "id": 8, "name": "Blueberry", "category": "Fruits", "price": "$6", "quantity": 7 },
+    { "id": 9, "name": "Pineapple", "category": "Fruits", "price": "$4", "quantity": 3 },
+    { "id": 10, "name": "Watermelon", "category": "Fruits", "price": "$7", "quantity": 0 },
+    { "id": 11, "name": "Spinach", "category": "Vegetables", "price": "$2", "quantity": 20 },
+    { "id": 12, "name": "Pumpkin", "category": "Vegetables", "price": "$4", "quantity": 0 },
+    { "id": 13, "name": "Peas", "category": "Vegetables", "price": "$1", "quantity": 25 },
+    { "id": 14, "name": "Carrot", "category": "Vegetables", "price": "$1", "quantity": 18 },
+    { "id": 15, "name": "Broccoli", "category": "Vegetables", "price": "$3", "quantity": 9 },
+    { "id": 16, "name": "Cauliflower", "category": "Vegetables", "price": "$3", "quantity": 6 },
+    { "id": 17, "name": "Potato", "category": "Vegetables", "price": "$1", "quantity": 40 },
+    { "id": 18, "name": "Tomato", "category": "Vegetables", "price": "$2", "quantity": 0 },
+    { "id": 19, "name": "Onion", "category": "Vegetables", "price": "$1", "quantity": 22 },
+    { "id": 20, "name": "Cucumber", "category": "Vegetables", "price": "$2", "quantity": 11 }
+  ],
+  "orders": []
+}

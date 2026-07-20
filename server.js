@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
 import jsonServer from 'json-server'
 
+// E2E runs point DB_FILE at a throwaway copy so the dev db.json is never touched.
+const dbFile = process.env.DB_FILE || 'db.json'
 const server = jsonServer.create()
-const router = jsonServer.router('db.json')
+const router = jsonServer.router(dbFile)
 router.db.defaults({ products: [], orders: [] }).write()
 
 server.use(jsonServer.defaults())
@@ -91,6 +94,17 @@ server.post('/orders', (req, res) => {
 
   res.status(201).json(order)
 })
+
+// Test-only seam: reload the in-memory db from db.seed.json so each E2E test
+// starts from known stock without restarting the server. Gated behind E2E=1
+// so it can never be reached in dev/production.
+if (process.env.E2E === '1') {
+  server.post('/__reset__', (_req, res) => {
+    const seed = JSON.parse(readFileSync('db.seed.json', 'utf-8'))
+    router.db.setState(seed).write()
+    res.status(204).end()
+  })
+}
 
 server.use(router)
 

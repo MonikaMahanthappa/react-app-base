@@ -5,9 +5,11 @@ name: CI
 #   quality (lint + unit/integration)  ->  build  ->  e2e (Playwright)
 
 on:
-  pull_request:
-    branches: [main]
+  # Run the full pyramid on every branch push (so E2E runs without a merge),
+  # and on PRs into main.
   push:
+    branches: ['**']
+  pull_request:
     branches: [main]
 
 jobs:

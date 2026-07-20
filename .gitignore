@@ -13,7 +13,6 @@ dist-ssr
 *.local
 
 # E2E (Playwright)
-db.e2e.json
 /test-results/
 /playwright-report/
 /playwright/.cache/

@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs'
 import jsonServer from 'json-server'
 
-// E2E runs point DB_FILE at a throwaway copy so the dev db.json is never touched.
-const dbFile = process.env.DB_FILE || 'db.json'
+const isE2E = process.env.E2E === '1'
+const readSeed = () => JSON.parse(readFileSync('db.seed.json', 'utf-8'))
+
+// In E2E mode the router runs entirely in-memory from db.seed.json: the dev
+// db.json is never touched, and — crucially — json-server registers its REST
+// routes from the source's keys at creation time, so seeding up front is what
+// makes /products exist at all.
 const server = jsonServer.create()
-const router = jsonServer.router(dbFile)
+const router = jsonServer.router(isE2E ? readSeed() : 'db.json')
 router.db.defaults({ products: [], orders: [] }).write()
 
 server.use(jsonServer.defaults())
@@ -95,13 +100,11 @@ server.post('/orders', (req, res) => {
   res.status(201).json(order)
 })
 
-// Test-only seam: reload the in-memory db from db.seed.json so each E2E test
-// starts from known stock without restarting the server. Gated behind E2E=1
-// so it can never be reached in dev/production.
-if (process.env.E2E === '1') {
+// Test-only reset seam, gated behind E2E=1 so it can never be reached in
+// dev/production. Reloads known stock between tests without a restart.
+if (isE2E) {
   server.post('/__reset__', (_req, res) => {
-    const seed = JSON.parse(readFileSync('db.seed.json', 'utf-8'))
-    router.db.setState(seed).write()
+    router.db.setState(readSeed()).write()
     res.status(204).end()
   })
 }

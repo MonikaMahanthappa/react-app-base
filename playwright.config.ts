@@ -7,8 +7,8 @@ import { defineConfig, devices } from '@playwright/test'
  * (server.js), unlike the Vitest integration tests in src/ which mock fetch.
  *
  * Two servers are booted below:
- *   - the API (server.js) on :3001, pointed at a throwaway db.e2e.json
- *     (DB_FILE) with the test-only reset seam enabled (E2E=1)
+ *   - the API (server.js) on :3001, started with E2E=1 so it runs in-memory
+ *     from db.seed.json and exposes the /__reset__ seam (dev db.json untouched)
  *   - the Vite dev server on :5173, which proxies /api -> :3001
  *
  * We run against the dev server because it carries the /api proxy from
@@ -16,7 +16,6 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './e2e',
-  globalSetup: './e2e/global-setup.ts',
   fullyParallel: false, // one shared backend DB — keep tests serial
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -31,7 +30,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'DB_FILE=db.e2e.json E2E=1 npm run server',
+      command: 'E2E=1 npm run server',
       port: 3001,
       reuseExistingServer: !process.env.CI,
       stdout: 'ignore',

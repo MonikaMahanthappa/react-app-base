@@ -17,9 +17,9 @@ path plus the one behaviour that *needs* a real backend: **server-side stock enf
 line-total math) is proven faster at the integration layer, so it is not repeated in E2E.
 That is the pyramid: many fast tests at the base, a few high-value ones at the top.
 
-**Running E2E locally:** `npm run test:e2e` — Playwright boots json-server (on a throwaway
-`db.e2e.json`, so your dev `db.json` is untouched) and the Vite dev server automatically.
-Use `npm run test:e2e:ui` to watch it drive the browser. In CI
+**Running E2E locally:** `npm run test:e2e` — Playwright boots json-server (with `E2E=1`, so it
+runs in-memory from `db.seed.json` and your dev `db.json` is untouched) and the Vite dev server
+automatically. Use `npm run test:e2e:ui` to watch it drive the browser. In CI
 (`.github/workflows/ci.yml`) the stages run `quality → build → e2e`, so E2E is the last gate.
 
 Currently, two official plugins are available:
